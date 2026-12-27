@@ -1,0 +1,24 @@
+# Cloudflare Tunnel 設定範本 (~/.cloudflared/config.yml)
+# 請先安裝 cloudflared 並執行：
+#   cloudflared tunnel login
+#   cloudflared tunnel create yongyang
+#   cloudflared tunnel route dns yongyang www.yourdomain.com
+#   cloudflared tunnel route dns yongyang erp.yourdomain.com
+#
+# 安全提醒：
+#   - www.yourdomain.com 為對外公開網站（首頁、/repair 唯讀查詢、/builder AI 配機）。
+#   - erp.yourdomain.com 為內部維修系統，務必在 Cloudflare Zero Trust 後台為此網址開啟 Access 驗證！
+
+tunnel: REPLACE_WITH_YOUR_TUNNEL_ID
+credentials-file: /home/fangterry/.cloudflared/REPLACE_WITH_YOUR_TUNNEL_ID.json
+
+ingress:
+  # 對外整合網站（品牌首頁 + 客戶維修查詢 + AI 配機 + /staff 後台）
+  - hostname: www.yourdomain.com
+    service: http://127.0.0.1:8090
+
+  # 內部維修系統（建議搭配 Cloudflare Zero Trust Access 或繼續只用 WireGuard）
+  - hostname: erp.yourdomain.com
+    service: http://127.0.0.1:8080
+
+  - service: http_status:404

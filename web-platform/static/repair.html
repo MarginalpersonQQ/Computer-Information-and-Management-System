@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>維修進度查詢｜永暘電腦</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">永</span>
+        <span><strong data-site="company_name">永暘電腦</strong><small data-site="company_en">YongYang Computer</small></span>
+      </a>
+      <nav class="site-nav">
+        <a href="/">首頁導覽</a>
+        <a href="/repair">維修查詢</a>
+        <a href="/staff">門市後台</a>
+        <a href="/builder" class="nav-cta">開始 AI 配機</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section-sm" style="max-width:960px">
+    <div style="margin-bottom:24px">
+      <span class="eyebrow">Customer Repair Portal</span>
+      <h1 style="font-size:32px;margin-bottom:8px">客戶維修進度查詢</h1>
+      <p class="muted" style="margin:0">
+        輸入機身 QR 貼紙上的<strong>設備編號</strong>與登記<strong>電話後四碼</strong>，即可查看目前進度與歷史保養紀錄。
+        系統僅回傳去識別化欄位，<strong>絕不公開設備密碼、地址或內部稽核紀錄</strong>。
+      </p>
+    </div>
+
+    <div class="card">
+      <form id="lookup-form" class="lookup-bar">
+        <label>
+          設備編號（Device Code）
+          <input id="code-input" name="code" placeholder="例：YY-26-A8F1C2" autocomplete="off" required>
+        </label>
+        <label>
+          登記電話後四碼
+          <input id="last4-input" name="phone_last4" placeholder="4 位數字，例：1234" pattern="\d{4}" maxlength="4" autocomplete="off" required>
+        </label>
+        <button type="submit" id="lookup-btn">立即查詢</button>
+      </form>
+
+      <div class="demo-chips">
+        <span class="small muted" style="align-self:center">示範快速體驗：</span>
+        <button type="button" class="chip-btn" data-demo-code="YY-26-A8F1C2" data-demo-last4="1234">YY-26-A8F1C2 / 1234（維修中）</button>
+        <button type="button" class="chip-btn" data-demo-code="YY-26-B4D7E9" data-demo-last4="5678">YY-26-B4D7E9 / 5678（已完成待送回）</button>
+        <button type="button" class="chip-btn" data-demo-code="YY-26-C9E2A4" data-demo-last4="9012">YY-26-C9E2A4 / 9012（待取件）</button>
+      </div>
+      <div id="lookup-error" class="notice err" style="margin-top:16px" hidden></div>
+    </div>
+
+    <div id="lookup-result" style="margin-top:22px" hidden></div>
+
+    <details class="card flat" style="margin-top:24px">
+      <summary style="cursor:pointer;font-weight:600;color:var(--green)">給系統管理員：如何安全串接既有 GitHub 維修管理系統？</summary>
+      <div class="small muted" style="margin-top:12px;line-height:1.8">
+        <p style="margin-bottom:8px">
+          既有倉庫 <code>Computer-Information-and-Management-System</code> 維持在店內 LAN／WireGuard 後方，<strong>無須對外開放</strong>。
+          請於內網啟動本專案隨附的唯讀 Bridge（<code>bridge/cims_public_bridge.py</code>），以 SQLite 唯讀模式讀取設備與維修資料，
+          再於本網站設定環境變數 <code>REPAIR_API_URL</code> 與 <code>REPAIR_API_TOKEN</code> 即可無縫切換為正式即時資料。
+        </p>
+        <p style="margin:0" id="bridge-mode-note"></p>
+      </div>
+    </details>
+  </main>
+
+  <script src="/app.js"></script>
+  <script src="/repair.js"></script>
+</body>
+</html>

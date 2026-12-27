@@ -1,6 +1,20 @@
-# 永暘電腦維修管理系統
+# 永暘電腦資訊與網站整合系統
 
-適合手機瀏覽器使用的內部維修工作台，以 Python、SQLite 與原生 HTML/CSS/JavaScript 實作。部署於店內 Ubuntu，店外透過 WireGuard 連線。
+本倉庫包含**永暘電腦**的三個清楚分層的系統；為了讓既有的 `~/yongyang/server.py` 服務在 `git pull` 時**零停機不中斷**，內部維修系統維持在根目錄，新增的對外查詢橋接與公開網站平台獨立放在子資料夾。
+
+> 完整架構圖、公網網址（Cloudflare Tunnel）方案與費用評估，請先閱讀 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
+| 模組 | 路徑 | 預設埠 | 用途 |
+| --- | --- | --- | --- |
+| **① 內部維修管理系統** | 根目錄（`server.py`、`static/`、`vault.py`、`photos.py`） | `127.0.0.1:8080` | 員工管理客戶、設備 QR Code、照片、加密帳密與維修紀錄（LAN／WireGuard／Cloudflare Access） |
+| **② 唯讀查詢橋接層** | [`bridge/cims_public_bridge.py`](bridge/cims_public_bridge.py) | `127.0.0.1:8081` | 以 SQLite `mode=ro` 只開放「設備編號 + 電話後四碼」的去識別化查詢 |
+| **③ 對外整合網站平台** | [`web-platform/`](web-platform/README.md) | `127.0.0.1:8090` | 品牌首頁、客戶維修進度查詢、AI 電腦配機與通路比價、訂單與 AI 接洽後台 |
+
+---
+
+## ① 永暘電腦內部維修管理系統
+
+適合手機瀏覽器使用的內部維修工作台，以 Python、SQLite 與原生 HTML/CSS/JavaScript 實作。部署於店內 Ubuntu，店外透過 WireGuard（或 Cloudflare Zero Trust Access）連線。
 
 ## 功能
 

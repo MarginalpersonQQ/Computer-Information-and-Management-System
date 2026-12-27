@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>永暘電腦｜專業維修保養 × AI 智慧客製配機</title>
+  <meta name="description" content="永暘電腦提供透明化電腦維修進度查詢、企業資訊維護，以及結合每日通路比價與 AI 顧問的客製化配機服務。">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">永</span>
+        <span><strong data-site="company_name">永暘電腦</strong><small data-site="company_en">YongYang Computer</small></span>
+      </a>
+      <nav class="site-nav">
+        <a href="/">首頁導覽</a>
+        <a href="#services">服務項目</a>
+        <a href="#cases">方案案例</a>
+        <a href="/repair">維修查詢</a>
+        <a href="/staff">門市後台</a>
+        <a href="/builder" class="nav-cta">開始 AI 配機</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">YONGYANG COMPUTER · 透明・可靠・專業</span>
+          <h1>讓每一台電腦的維修與配機，<br>都清楚看得見。</h1>
+          <p class="lead" data-site="tagline">
+            從貼有專屬 QR Code 的透明維修進度追蹤，到結合每日通路比價的 AI 智慧客製配機——永暘電腦用實在的建議與可驗證的紀錄，照顧個人與企業的每一台設備。
+          </p>
+          <div class="row">
+            <a href="/builder" class="btn brass">開始 AI 對話配機 →</a>
+            <a href="/repair" class="btn light">查詢我的維修進度</a>
+          </div>
+          <div class="hero-mini-links">
+            <div><strong>即時進度接口</strong>串接既有內部維修系統，僅公開去識別化狀態</div>
+            <div><strong>每日通路比價</strong>AI 定期彙整價格波動，配機前先比較更透明</div>
+          </div>
+        </div>
+
+        <div class="hero-panel">
+          <h3>快速查詢維修進度</h3>
+          <p>請輸入機身貼紙上的設備編號與登記電話後四碼。</p>
+          <form action="/repair" method="get" style="display:grid;gap:11px">
+            <input name="code" placeholder="設備編號，例：YY-26-A8F1C2" required>
+            <input name="last4" placeholder="電話後四碼，例：1234" pattern="\d{4}" maxlength="4" required>
+            <button type="submit" class="btn brass" style="width:100%">前往查詢</button>
+          </form>
+          <p style="font-size:12px;margin:12px 0 0;color:#adc4bc">
+            提示：可直接用示範編號 <code>YY-26-A8F1C2</code> / <code>1234</code> 體驗客戶端查詢介面。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="container">
+        <div style="max-width:640px;margin-bottom:32px">
+          <span class="eyebrow">Services &amp; Solutions</span>
+          <h2>三大核心服務</h2>
+          <p class="muted">把店內累積的維修管理系統與全新的 AI 通路配機整合在同一個入口，客戶查進度、談需求更省心。</p>
+        </div>
+        <div class="grid-3">
+          <article class="card service-card">
+            <div class="icon-box">🔧</div>
+            <h3>電腦維修與定期保養</h3>
+            <p>硬體故障檢測、系統重灌與資料備份、除塵換散熱膏、電源與 SSD 升級。每台設備皆建檔貼標，歷史紀錄完整保留。</p>
+            <a href="/repair" class="btn secondary small">查詢維修進度 →</a>
+          </article>
+          <article class="card service-card">
+            <div class="icon-box">🤖</div>
+            <h3>AI 智慧客製配機</h3>
+            <p>不用自己研究複雜腳位。只要說出預算與用途，或填寫條件，AI 立即產生相容性檢查通過的推薦清單與通路比價。</p>
+            <a href="/builder" class="btn secondary small">體驗 AI 配機 →</a>
+          </article>
+          <article class="card service-card">
+            <div class="icon-box">🏢</div>
+            <h3>企業設備維護與採購</h3>
+            <p>協助工作室與中小企業批次採購電腦、建立設備 QR 資產紀錄、遠端協助與年度清潔保養，降低停機風險。</p>
+            <a href="#contact" class="btn secondary small">洽詢企業合作 →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+      <div class="container">
+        <div class="row spread" style="margin-bottom:28px">
+          <div>
+            <span class="eyebrow">Transparent Workflow</span>
+            <h2 style="margin-bottom:6px">從送修到取件，四步透明追蹤</h2>
+            <p class="muted" style="margin:0">內部系統維持獨立隔離，只透過唯讀加密接口提供客戶專屬進度，安全不外洩隱私資料。</p>
+          </div>
+          <a href="/repair" class="btn secondary">開啟查詢頁面</a>
+        </div>
+        <div class="steps-grid">
+          <div class="step-item">
+            <span class="step-num">STEP 01</span>
+            <h3>收件與貼標建檔</h3>
+            <p>門市收件時建立專屬設備編號與 QR 貼紙，紀錄外觀與客戶描述問題。</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">STEP 02</span>
+            <h3>檢測確認報價</h3>
+            <p>工程師確認問題與更換項目後更新狀態，客戶核准金額才進行施工。</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">STEP 03</span>
+            <h3>維修與壓力測試</h3>
+            <p>施工完成後進行系統穩定度與溫度測試，狀態即時同步至客戶查詢頁。</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">STEP 04</span>
+            <h3>完修通知取件</h3>
+            <p>顯示「待取件」或「已完成待送回」，保留歷史維修明細方便日後查閱。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cases">
+      <div class="container">
+        <div style="max-width:640px;margin-bottom:30px">
+          <span class="eyebrow">Scenario Showcase</span>
+          <h2>常見配機與維護情境（展示案例）</h2>
+          <p class="muted">不確定預算該怎麼抓？可以先參考以下常見用途，一鍵帶入 AI 配機工具調整。</p>
+        </div>
+        <div class="grid-3">
+          <article class="card flat">
+            <span class="badge">文書辦公</span>
+            <h3 style="margin-top:12px">省電安靜企業辦公機</h3>
+            <p class="small muted">適合多開報表、會議簡報、長效穩定運作與低故障率需求。</p>
+            <p><strong>建議預算：NT$ 18,000 – 24,000</strong></p>
+            <a href="/builder?budget=22000&usage=office" class="btn secondary small">帶入 AI 配機</a>
+          </article>
+          <article class="card flat">
+            <span class="badge 維修中">2K 電競</span>
+            <h3 style="margin-top:12px">2K 3A 遊戲均衡主機</h3>
+            <p class="small muted">優先投資顯示卡與 DDR5 雙通道，預留電源餘裕與良好散熱風道。</p>
+            <p><strong>建議預算：NT$ 36,000 – 50,000</strong></p>
+            <a href="/builder?budget=42000&usage=gaming_2k" class="btn secondary small">帶入 AI 配機</a>
+          </article>
+          <article class="card flat">
+            <span class="badge quoted">創作 / 地端 AI</span>
+            <h3 style="margin-top:12px">4K 剪輯與 AI 運算工作站</h3>
+            <p class="small muted">強化多核 CPU、64GB 記憶體與大顯存 GPU，加速輸出與模型推論。</p>
+            <p><strong>建議預算：NT$ 65,000 以上</strong></p>
+            <a href="/builder?budget=72000&usage=ai" class="btn secondary small">帶入 AI 配機</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-sm" id="contact">
+      <div class="container">
+        <div class="card" style="background:linear-gradient(125deg,#164c43 0%,#0f352e 100%);color:#fff;border:0">
+          <div class="row spread" style="gap:24px">
+            <div style="max-width:640px">
+              <span class="eyebrow" style="color:#d8ba7d">Contact &amp; Staff</span>
+              <h2 style="color:#fff;margin-bottom:10px">準備好配一台真正適合你的電腦了嗎？</h2>
+              <p style="color:#cce0d9;margin:0">
+                送出配機單後，門市人員會立即檢視並可安排 AI 助理與您透過 LINE／電話接洽確認細節與付款方式。
+              </p>
+            </div>
+            <div class="row">
+              <a href="/builder" class="btn brass">前往 AI 配機</a>
+              <a href="/staff" class="btn light">工作人員後台</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4 data-site="company_name">永暘電腦</h4>
+          <p data-site="tagline">專業維修保養 × 透明進度追蹤 × AI 智慧通路配機</p>
+          <p class="small" style="color:#9eb5ad" data-site="demo_notice"></p>
+        </div>
+        <div>
+          <h4>快速導覽</h4>
+          <p style="display:grid;gap:6px;margin:0">
+            <a href="/">品牌首頁</a>
+            <a href="/repair">客戶維修進度查詢</a>
+            <a href="/builder">AI 智慧電腦配機</a>
+            <a href="/staff">工作人員訂單後台</a>
+          </p>
+        </div>
+        <div>
+          <h4>聯絡資訊</h4>
+          <p style="display:grid;gap:4px;margin:0">
+            <span>電話：<span data-site="phone">（請至後台設定）</span></span>
+            <span>LINE：<span data-site="line_id">（請至後台設定）</span></span>
+            <span>地址：<span data-site="address">（請至後台設定）</span></span>
+            <span>時間：<span data-site="hours">週一至週六 10:30 – 20:30</span></span>
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 <span data-site="company_name">永暘電腦</span> · All rights reserved.</span>
+        <span id="footer-sync-status"></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[Unit]
+Description=YongYang public branding site, AI PC builder, and order console
+After=network.target yongyang-bridge.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/yongyang/web-platform
+Environment=HOST=127.0.0.1
+Environment=PORT=8090
+Environment=BASE_URL=https://www.yourdomain.com
+Environment=REPAIR_API_URL=http://127.0.0.1:8081
+EnvironmentFile=-%h/.config/yongyang-secrets.env
+ExecStart=/usr/bin/python3 %h/yongyang/web-platform/server.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

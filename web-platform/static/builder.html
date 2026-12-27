@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 智慧配機｜永暘電腦</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">永</span>
+        <span><strong data-site="company_name">永暘電腦</strong><small data-site="company_en">YongYang Computer</small></span>
+      </a>
+      <nav class="site-nav">
+        <a href="/">首頁導覽</a>
+        <a href="/repair">維修查詢</a>
+        <a href="/staff">門市後台</a>
+        <a href="/builder" class="nav-cta">開始 AI 配機</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section-sm">
+    <div class="row spread" style="margin-bottom:20px">
+      <div>
+        <span class="eyebrow">AI PC Configurator · Daily Price Compare</span>
+        <h1 style="font-size:32px;margin-bottom:6px">AI 智慧電腦配機與通路比價</h1>
+        <p class="muted" style="margin:0">
+          自由切換<strong>對話式推薦</strong>或<strong>條件配機</strong>，系統即時檢查腳位／記憶體／電源相容性，並展示各通路比價與 7 日走勢。
+        </p>
+      </div>
+      <div style="text-align:right">
+        <span class="badge demo" id="price-mode-badge">示範參考價格（TWD）</span>
+        <div class="small muted" id="last-sync-label" style="margin-top:4px"></div>
+      </div>
+    </div>
+
+    <div class="builder-layout">
+      <!-- Left: AI Chat & Guided Filters -->
+      <section class="card">
+        <div class="mode-tabs">
+          <button type="button" id="tab-chat" class="active">💬 AI 對話配機</button>
+          <button type="button" id="tab-guided">🎛 條件快速配機</button>
+        </div>
+
+        <!-- Mode 1: Chat -->
+        <div id="panel-chat">
+          <div id="chat-box" class="chat-box"></div>
+          <form id="chat-form" style="display:grid;gap:10px">
+            <textarea id="chat-input" placeholder="說出你的預算、用途、常玩的遊戲或軟體，例如：預算 4 萬 5，想玩 2K 黑神話跟剪 4K 影片，想要白色海景機殼..." style="min-height:76px"></textarea>
+            <button type="submit" id="chat-send">送出給 AI 推薦配置</button>
+          </form>
+          <div class="demo-chips" style="margin-top:12px">
+            <button type="button" class="chip-btn" data-prompt="預算 2 萬 2，主要文書辦公、報表與追劇，希望安靜省電">2.2萬 文書省電</button>
+            <button type="button" class="chip-btn" data-prompt="預算 4 萬 2，想順跑 2K 3A 遊戲，喜歡白色機殼">4.2萬 2K白化</button>
+            <button type="button" class="chip-btn" data-prompt="預算 7 萬，要剪 4K 影片跟跑地端 AI 模型，希望 64G 記憶體">7萬 剪輯與AI</button>
+          </div>
+          <p class="small muted" id="ai-mode-hint" style="margin:12px 0 0"></p>
+        </div>
+
+        <!-- Mode 2: Guided -->
+        <div id="panel-guided" hidden>
+          <form id="guided-form" style="display:grid;gap:16px">
+            <label>
+              <span class="row spread"><span>預算上限</span><strong id="budget-display" style="color:var(--green)">NT$ 40,000</strong></span>
+              <input type="range" id="budget-slider" min="15000" max="120000" step="1000" value="40000">
+            </label>
+            <label>
+              主要用途
+              <select id="usage-select">
+                <option value="office">文書辦公 / 穩定省電</option>
+                <option value="gaming_1080">1080p 主流遊戲</option>
+                <option value="gaming_2k" selected>2K / 4K 電競與 3A 大作</option>
+                <option value="creator">影音剪輯 / 3D 設計創作</option>
+                <option value="ai">地端 AI / 程式開發</option>
+              </select>
+            </label>
+            <div class="grid-2" style="gap:12px">
+              <label>
+                CPU 偏好
+                <select id="cpu-brand-select">
+                  <option value="any">不限（最佳性價比）</option>
+                  <option value="AMD">AMD Ryzen</option>
+                  <option value="Intel">Intel Core</option>
+                </select>
+              </label>
+              <label>
+                GPU 偏好
+                <select id="gpu-brand-select">
+                  <option value="any">不限</option>
+                  <option value="NVIDIA">NVIDIA GeForce</option>
+                  <option value="AMD">AMD Radeon</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              外觀色系偏好
+              <select id="color-select">
+                <option value="any">不限（優先效能與價格）</option>
+                <option value="black">低調黑色 / 靜音</option>
+                <option value="white">白化美型 / 海景房</option>
+              </select>
+            </label>
+            <button type="submit" id="guided-btn">立即產生推薦配置</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right: Live Build Sheet -->
+      <section class="card">
+        <div class="row spread" style="margin-bottom:14px">
+          <div>
+            <h2 style="margin:0;font-size:22px">目前配置清單與通路比價</h2>
+            <p class="small muted" id="build-subtitle" style="margin:4px 0 0">可直接替換任一零組件，系統即時重新計算相容性與總價。</p>
+          </div>
+          <div class="row" style="gap:8px">
+            <span id="compat-badge" class="badge paid">相容性檢查通過</span>
+            <span id="watt-badge" class="badge">預估功耗 — W</span>
+          </div>
+        </div>
+
+        <div id="compat-alerts" style="display:grid;gap:8px;margin-bottom:14px"></div>
+        <div id="parts-container"></div>
+
+        <div class="summary-bar">
+          <div>
+            <small>示範最低通路合計（較平均價省下 <span id="total-savings">NT$ 0</span>）</small>
+            <div class="summary-total" id="total-price">NT$ 0</div>
+            <small id="psu-advice"></small>
+          </div>
+          <div class="row">
+            <button type="button" class="btn brass" id="open-order-btn">送出配機單，安排專人／AI 接洽 →</button>
+          </div>
+        </div>
+        <p class="small muted" style="margin:12px 0 0">
+          ※ 目前頁面顯示之通路報價為示範參考價格；送出配機單不會立即扣款，待門市人員與 AI 助理與您確認當日現貨報價與需求後，再提供專屬付款連結。
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Order submission dialog -->
+  <dialog id="order-dialog">
+    <form id="order-form" style="display:grid;gap:14px">
+      <div class="row spread">
+        <h2 style="margin:0">送出配機單</h2>
+        <button type="button" class="quiet small" id="close-order-btn">關閉</button>
+      </div>
+      <div class="notice" id="order-preview-box"></div>
+      <div class="grid-2" style="gap:12px">
+        <label>
+          您的稱呼 *
+          <input name="customer_name" required placeholder="例：陳先生 / 王小姐">
+        </label>
+        <label>
+          希望接洽管道 *
+          <select name="contact_method">
+            <option value="LINE">LINE</option>
+            <option value="電話">電話</option>
+            <option value="Email">Email</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid-2" style="gap:12px">
+        <label>
+          聯絡帳號／號碼／信箱 *
+          <input name="contact_value" required placeholder="例：@your_line 或 0912-345-678">
+        </label>
+        <label>
+          取貨方式
+          <select name="delivery_method">
+            <option value="pickup">到店自取（免費基本檢測）</option>
+            <option value="shipping">宅配到府</option>
+          </select>
+        </label>
+      </div>
+      <label>
+        其他想法或備註（選填）
+        <textarea name="customer_notes" placeholder="例如：希望裝 Windows 11、需要舊硬碟資料轉移、週末下午方便聯繫…"></textarea>
+      </label>
+      <div id="order-error" class="notice err" hidden></div>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button type="button" class="btn secondary" id="cancel-order-btn">取消</button>
+        <button type="submit" id="submit-order-btn">確認送出配機單</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Order success dialog -->
+  <dialog id="success-dialog">
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-size:42px;margin-bottom:8px">✅</div>
+      <h2 style="margin-bottom:8px">配機單已成功送出！</h2>
+      <p class="muted" id="success-summary"></p>
+      <div class="notice ok" style="text-align:left;margin:16px 0" id="success-meta"></div>
+      <div class="row" style="justify-content:center;gap:10px;margin-top:18px">
+        <a id="success-pay-link" href="#" class="btn secondary">查看付款確認頁</a>
+        <a href="/staff" class="btn secondary">至後台檢視（工作人員）</a>
+        <button type="button" id="success-close-btn">完成</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+  <script src="/builder.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[Unit]
+Description=YongYang read-only customer repair lookup Bridge API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/yongyang
+Environment=HOST=127.0.0.1
+Environment=PORT=8081
+Environment=DATA_DIR=%h/yongyang/data
+EnvironmentFile=%h/.config/yongyang-secrets.env
+ExecStart=%h/yongyang/.venv/bin/python %h/yongyang/bridge/cims_public_bridge.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target
