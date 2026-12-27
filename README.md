@@ -2,7 +2,8 @@
 
 本倉庫包含**永暘電腦**的三個清楚分層的系統；為了讓既有的 `~/yongyang/server.py` 服務在 `git pull` 時**零停機不中斷**，內部維修系統維持在根目錄，新增的對外查詢橋接與公開網站平台獨立放在子資料夾。
 
-> 完整架構圖、公網網址（Cloudflare Tunnel）方案與費用評估，請先閱讀 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+> 完整架構圖、公網網址（Cloudflare Tunnel）方案與費用評估，請先閱讀 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。  
+> 目前開發進度、待辦清單與 AI 接手交接說明，請參閱 [docs/HANDOFF.md](docs/HANDOFF.md)。
 
 | 模組 | 路徑 | 預設埠 | 用途 |
 | --- | --- | --- | --- |
