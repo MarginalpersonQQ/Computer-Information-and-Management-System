@@ -28,6 +28,28 @@ class SystemTest(unittest.TestCase):
   status,info=self.call(op,'customer/delete-preview',{'id':id},token)
   if status!=200:return status,info
   return self.call(op,'customer/delete',{'id':id,'confirm':'DELETE','confirm_name':info['name'],'snapshot':info['snapshot']},token)
+ def test_device_extra_specs(self):
+  boss,csrf=self.client('boss');tech,t=self.client('worker');viewer,v=self.client('reader')
+  _,c=self.call(boss,'customer',{'name':'規格測試客戶'},csrf)
+  payload={'customer_id':c['id'],'name':'規格測試電腦','type':'桌上型電腦','cpu':'Ryzen 7','motherboard':'ASUS B650','extra_specs':[{'label':' 網路卡 ','value':' Intel AX210 '},{'label':'音效卡','value':'Creative Sound Blaster'},{'label':'自訂項目','value':'測試內容'},{'label':'未填內容','value':''}]}
+  status,created=self.call(tech,'device',payload,t);self.assertEqual(status,200)
+  id=created['id']
+  def device():return next(r for r in self.call(boss,'state')[1]['devices'] if r['id']==id)
+  d=device();self.assertEqual(d['motherboard'],'ASUS B650');self.assertEqual(d['extra_specs'],[{'label':'網路卡','value':'Intel AX210'},{'label':'音效卡','value':'Creative Sound Blaster'},{'label':'自訂項目','value':'測試內容'}])
+  code=d['code']
+  self.assertEqual(self.call(viewer,'device',{**payload,'id':id},v)[0],403)
+  self.assertEqual(self.call(boss,'device',{**payload,'id':id},'bad-token')[0],403)
+  for invalid in [None,'bad',[{}]*31,[{'label':'','value':'缺少名稱'}],[{'label':'A'*81,'value':'x'}],[{'label':'網路卡','value':'x'*201}],[{'label':'網路卡','value':123}]]:
+   self.assertEqual(self.call(boss,'device',{**payload,'id':id,'extra_specs':invalid},csrf)[0],400)
+  self.assertEqual(device()['extra_specs'],d['extra_specs'])
+  old_client={k:v for k,v in payload.items() if k not in ('motherboard','extra_specs')}
+  self.assertEqual(self.call(boss,'device',{**old_client,'id':id,'name':'舊版客戶端編輯'},csrf)[0],200)
+  self.assertEqual(device()['motherboard'],'ASUS B650');self.assertEqual(device()['extra_specs'],d['extra_specs']);self.assertEqual(device()['code'],code)
+  exported=json.loads(self.call(boss,'export')[1]);row=next(r for r in exported['data']['devices'] if r['id']==id);self.assertEqual(row['extra_specs'],d['extra_specs'])
+  self.assertEqual(self.call(boss,'device',{**old_client,'id':id,'motherboard':'','extra_specs':[{'label':'電源供應器','value':'650W'}]},csrf)[0],200)
+  self.assertEqual(device()['motherboard'],'');self.assertEqual(device()['extra_specs'],[{'label':'電源供應器','value':'650W'}])
+  self.assertEqual(self.call(boss,'device',{**old_client,'id':id,'extra_specs':[]},csrf)[0],200);self.assertEqual(device()['extra_specs'],[])
+  self.assertEqual(self.delete_customer(boss,csrf,c['id'])[0],200)
  def test_customer_cascade_delete(self):
   import io,base64
   from PIL import Image
@@ -213,9 +235,12 @@ class MigrationTest(unittest.TestCase):
     with sqlite3.connect(server.DATA/'repair.sqlite3') as c:
      c.execute("CREATE TABLE customers(id TEXT PRIMARY KEY,name TEXT NOT NULL,phone TEXT NOT NULL DEFAULT '',line TEXT NOT NULL DEFAULT '',notes TEXT NOT NULL DEFAULT '')")
      c.execute("INSERT INTO customers VALUES('legacy','原有客戶','0912345678','','備註')")
+     c.execute("CREATE TABLE devices(id TEXT PRIMARY KEY,code TEXT UNIQUE NOT NULL,customer_id TEXT NOT NULL REFERENCES customers(id),name TEXT NOT NULL,type TEXT NOT NULL DEFAULT '桌上型電腦',cpu TEXT NOT NULL DEFAULT '',ram TEXT NOT NULL DEFAULT '',storage TEXT NOT NULL DEFAULT '',gpu TEXT NOT NULL DEFAULT '',os TEXT NOT NULL DEFAULT '',serial TEXT NOT NULL DEFAULT '',notes TEXT NOT NULL DEFAULT '',created TEXT NOT NULL)")
+     c.execute("INSERT INTO devices(id,code,customer_id,name,cpu,created) VALUES('old-device','YY-26-OLD123','legacy','既有設備','Intel i5','2026-01-01')")
     c.close()
     server.initialize();server.initialize()
     with server.db() as c:
      row=c.execute("SELECT * FROM customers WHERE id='legacy'").fetchone();self.assertEqual(row['archived'],0);self.assertEqual(row['phone'],'0912345678');self.assertEqual(row['customer_type'],'personal');self.assertEqual(row['company_name'],'')
+     device=c.execute("SELECT * FROM devices WHERE id='old-device'").fetchone();self.assertEqual(device['code'],'YY-26-OLD123');self.assertEqual(device['cpu'],'Intel i5');self.assertEqual(device['motherboard'],'');self.assertEqual(json.loads(device['extra_specs']),[])
    finally:server.DATA=old
 if __name__=='__main__':unittest.main()

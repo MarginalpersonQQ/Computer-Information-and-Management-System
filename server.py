@@ -42,7 +42,7 @@ def initialize():
         for table in ('customers','devices'):
             if 'archived' not in {r['name'] for r in con.execute('PRAGMA table_info('+table+')')}:
                 con.execute('ALTER TABLE '+table+' ADD COLUMN archived INTEGER NOT NULL DEFAULT 0')
-        for table,column,definition in [('customers','customer_type',"TEXT NOT NULL DEFAULT 'personal'"),('customers','company_name',"TEXT NOT NULL DEFAULT ''"),('customers','line_id',"TEXT NOT NULL DEFAULT ''"),('customers','address',"TEXT NOT NULL DEFAULT ''"),('devices','anydesk',"TEXT NOT NULL DEFAULT ''")]:
+        for table,column,definition in [('customers','customer_type',"TEXT NOT NULL DEFAULT 'personal'"),('customers','company_name',"TEXT NOT NULL DEFAULT ''"),('customers','line_id',"TEXT NOT NULL DEFAULT ''"),('customers','address',"TEXT NOT NULL DEFAULT ''"),('devices','anydesk',"TEXT NOT NULL DEFAULT ''"),('devices','motherboard',"TEXT NOT NULL DEFAULT ''"),('devices','extra_specs',"TEXT NOT NULL DEFAULT '[]'")]:
             if column not in {r['name'] for r in con.execute('PRAGMA table_info('+table+')')}:
                 con.execute('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition)
         con.execute('CREATE TABLE IF NOT EXISTS device_secrets(device_id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE,encrypted TEXT NOT NULL)')
@@ -68,6 +68,21 @@ def clean(x, key, limit=500, required=False):
     if key in ('id','customer_id','device_id') and v and not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',v): raise ValueError('資料識別碼格式不正確')
     if required and not v: raise ValueError('請填寫必要欄位：'+key)
     return v
+
+def validate_extra_specs(value):
+    if not isinstance(value,list) or len(value)>30: raise ValueError('其他硬體規格最多 30 項')
+    result=[]
+    for item in value:
+        if not isinstance(item,dict): raise ValueError('其他硬體規格格式不正確')
+        label=clean(item,'label',80)
+        spec=clean(item,'value',200)
+        if not spec:continue
+        if not label:raise ValueError('請填寫其他硬體規格的項目名稱')
+        result.append({'label':label,'value':spec})
+    return result
+
+def serialize_device(row):
+    return {**dict(row),'extra_specs':json.loads(row['extra_specs'])}
 
 def customer_delete_info(con, id):
     customer=con.execute('SELECT * FROM customers WHERE id=?',(id,)).fetchone()
@@ -141,11 +156,12 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/logout' and write:
                 c=http.cookies.SimpleCookie(self.headers.get('Cookie','')); con.execute('DELETE FROM sessions WHERE token=?',(digest(c['yy_session'].value),)); return self.send({'ok':True},cookie=self.cookie('',0))
             if path=='/api/state' and not write:
-                return self.send({'me':{k:u[k] for k in ['id','username','name','role','csrf']},'customers':[{k:r[k] for k in r.keys() if k!='line_url'} for r in con.execute('SELECT * FROM customers ORDER BY name')],'devices':[dict(r) for r in con.execute('SELECT * FROM devices ORDER BY created DESC')],'repairs':[{**dict(r),'items':json.loads(r['items'])} for r in con.execute('SELECT * FROM repairs ORDER BY date DESC,created DESC')],'categories':json.loads(con.execute("SELECT value FROM settings WHERE key='categories'").fetchone()[0]),'users':[dict(r) for r in con.execute('SELECT id,username,name,role,active FROM users ORDER BY name')] if u['role']=='admin' else [],'photos':[dict(r) for r in con.execute('SELECT id,device_id,caption,is_cover,created FROM device_photos ORDER BY created,id')],'baseUrl':BASE_URL})
+                return self.send({'me':{k:u[k] for k in ['id','username','name','role','csrf']},'customers':[{k:r[k] for k in r.keys() if k!='line_url'} for r in con.execute('SELECT * FROM customers ORDER BY name')],'devices':[serialize_device(r) for r in con.execute('SELECT * FROM devices ORDER BY created DESC')],'repairs':[{**dict(r),'items':json.loads(r['items'])} for r in con.execute('SELECT * FROM repairs ORDER BY date DESC,created DESC')],'categories':json.loads(con.execute("SELECT value FROM settings WHERE key='categories'").fetchone()[0]),'users':[dict(r) for r in con.execute('SELECT id,username,name,role,active FROM users ORDER BY name')] if u['role']=='admin' else [],'photos':[dict(r) for r in con.execute('SELECT id,device_id,caption,is_cover,created FROM device_photos ORDER BY created,id')],'baseUrl':BASE_URL})
             if path=='/api/export' and not write:
                 if u['role']!='admin': return self.send({'error':'僅限管理員'},403)
                 data={t:[dict(r) for r in con.execute('SELECT * FROM '+t)] for t in ['customers','devices','repairs','settings']}
                 data['customers']=[{k:v for k,v in row.items() if k!='line_url'} for row in data['customers']]
+                data['devices']=[serialize_device(row) for row in data['devices']]
                 return self.send(json.dumps({'exported':now(),'data':data},ensure_ascii=False,indent=2).encode(),mime='application/octet-stream',download='yongyang-records.json')
             if path=='/api/photo' and not write:
                 id=parse_qs(urlsplit(self.path).query).get('id',[''])[0]
@@ -225,9 +241,11 @@ class Handler(BaseHTTPRequestHandler):
                 if (not old or cid!=old['customer_id']) and con.execute('SELECT archived FROM customers WHERE id=?',(cid,)).fetchone()['archived']: raise ValueError('請先還原此客戶，再新增或移轉電腦')
                 vals=[clean(x,k,3000 if k=='notes' else 200,k=='name') for k in ['name','type','cpu','ram','storage','gpu','os','serial','notes']]
                 anydesk=clean(x,'anydesk',100) if 'anydesk' in x else old['anydesk'] if old else ''
+                motherboard=clean(x,'motherboard',200) if 'motherboard' in x else old['motherboard'] if old else ''
+                extra_specs=json.dumps(validate_extra_specs(x['extra_specs']),ensure_ascii=False) if 'extra_specs' in x else old['extra_specs'] if old else '[]'
                 if 'credentials' in x:vault.validate(x['credentials'])
                 code=old['code'] if old else 'YY-'+dt.datetime.now().strftime('%y')+'-'+secrets.token_hex(3).upper()
-                con.execute('INSERT INTO devices(id,code,customer_id,name,type,cpu,ram,storage,gpu,os,serial,notes,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET customer_id=excluded.customer_id,name=excluded.name,type=excluded.type,cpu=excluded.cpu,ram=excluded.ram,storage=excluded.storage,gpu=excluded.gpu,os=excluded.os,serial=excluded.serial,notes=excluded.notes',(id,code,cid,*vals,old['created'] if old else now()));con.execute('UPDATE devices SET anydesk=? WHERE id=?',(anydesk,id))
+                con.execute('INSERT INTO devices(id,code,customer_id,name,type,cpu,ram,storage,gpu,os,serial,notes,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET customer_id=excluded.customer_id,name=excluded.name,type=excluded.type,cpu=excluded.cpu,ram=excluded.ram,storage=excluded.storage,gpu=excluded.gpu,os=excluded.os,serial=excluded.serial,notes=excluded.notes',(id,code,cid,*vals,old['created'] if old else now()));con.execute('UPDATE devices SET anydesk=?,motherboard=?,extra_specs=? WHERE id=?',(anydesk,motherboard,extra_specs,id))
                 if 'credentials' in x:vault.save(con,DATA,id,x['credentials'])
                 audit(con,u,'儲存電腦',id);return self.send({'ok':True,'id':id})
             if path=='/api/device/secrets':
