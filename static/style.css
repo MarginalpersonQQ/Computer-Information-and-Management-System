@@ -17,3 +17,5 @@ button.danger{background:#a64335;color:white}
 .customer-address{white-space:pre-line;overflow-wrap:anywhere}
 
 .pill.已完成待送回{background:#e2f0ed;color:#3f7a70}
+
+.extra-specs{border:1px solid var(--line);border-radius:9px;background:#f8faf6}.extra-specs summary{cursor:pointer;padding:13px 14px;font-weight:600;color:var(--green);font-size:13px}.extra-specs summary small{font-weight:400;margin-left:5px}.extra-spec-body{padding:0 14px 12px}.extra-spec-body>.note{margin:10px 0 0}.extra-spec-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:9px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.extra-spec-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end;margin-top:12px}.extra-spec-row button,.extra-spec-picker button{min-height:45px;white-space:nowrap}@media(max-width:480px){.extra-spec-row{grid-template-columns:minmax(0,1fr) auto}.extra-spec-row label:first-child{grid-column:1/-1}.extra-spec-body{padding:0 10px 10px}}

@@ -1,0 +1,14 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const context=vm.createContext({document:{addEventListener(){}},location:{pathname:'/'},fetch:()=>new Promise(()=>{}),setTimeout(){},console});
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../static/app.js'),'utf8'),context);
+const run=s=>vm.runInContext(s,context);
+assert.match(run("deviceSpecRows({type:'桌上型電腦',motherboard:'B650',extra_specs:[{label:'網路卡',value:'Intel AX210'}]})"),/主機板<\/small><b>B650/);
+assert.match(run("deviceSpecRows({type:'桌上型電腦',extra_specs:[{label:'網路卡',value:'Intel AX210'}]})"),/網路卡<\/small><b>Intel AX210/);
+assert.doesNotMatch(run("deviceSpecRows({type:'筆記型電腦'})"),/主機板|網路卡|音效卡/);
+assert.match(run("deviceSpecRows({type:'筆記型電腦',motherboard:'B650'})"),/主機板<\/small><b>B650/);
+assert.match(run("deviceSpecRows({extra_specs:[{label:'<img>',value:'<script>'}]})"),/&lt;img&gt;<\/small><b>&lt;script&gt;/);
+assert.doesNotMatch(run("extraSpecFields({})"),/<details[^>]* open/);
+assert.match(run("extraSpecFields({extra_specs:[{label:'自訂項目',value:'已保存'}]})"),/<details[^>]* open/);
+assert.match(run("extraSpecFields({})"),/音效卡|網路卡/);
+assert.match(run("extraSpecRow({label:'<script>',value:'a\"b'})"),/value="&lt;script&gt;"/);
+console.log('PASS: optional specs default to collapsed, motherboard visibility, display, saved rows and escaping');

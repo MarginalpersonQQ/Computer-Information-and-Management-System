@@ -49,7 +49,7 @@
 
 | 資料表 | 關係與讀寫規則 |
 | --- | --- |
-| `customers → devices → repairs` | 一對多再一對多。以 `devices.customer_id`、`repairs.device_id` 連接。維修紀錄保留當次項目文字、狀態、金額、收款及填單者。 |
+| `customers → devices → repairs` | 一對多再一對多。以 `devices.customer_id`、`repairs.device_id` 連接。維修紀錄保留當次項目文字、狀態、金額、收款及填單者。設備另有 `motherboard`（主機板字串）與 `extra_specs`（JSON 陣列，每項含 `label`／`value`；最多 30 項）。舊庫在 `initialize()` 時無損補欄，未傳這兩欄的舊版 API 請求保留原值；state 與匯出回傳結構化陣列。 |
 | `settings` | `categories` 儲存可選的維修大項與細項。調整分類選單時保留歷史維修紀錄的名稱。 |
 | `device_photos` | 一台設備可有多張照片，上限 10 張。圖片與縮圖存為 BLOB，`/api/state` 僅回傳照片中繼資料，`GET /api/photo?id=…&thumb=1` 才讀取縮圖。 |
 | `device_secrets` | 每台設備至多一筆加密資料，含 Windows 密碼與自訂帳密。管理員與維修人員透過 `POST /api/device/secrets` 讀取，不應將明文加入 state、匯出或日誌。 |
